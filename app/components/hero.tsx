@@ -1,9 +1,10 @@
 "use client"
 
-import { useRef, useLayoutEffect } from "react"
+import { useRef, useLayoutEffect, Suspense, lazy } from "react"
 import { motion, useScroll, useTransform } from "motion/react"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger"
+import Lanyard from "./lanyard"
 
 // Register GSAP plugins
 if (typeof window !== "undefined") {
@@ -245,63 +246,19 @@ export function Hero() {
             </div>
           </motion.div>
 
-          {/* Right Column - Interactive Photo */}
+          {/* Right Column - Interactive Lanyard */}
           <motion.div 
             ref={photoRef}
-            className="order-1 lg:order-2 flex justify-center lg:justify-end"
+            className="order-1 lg:order-2 flex justify-center lg:justify-end h-[400px] sm:h-[500px] lg:h-[600px]"
             style={{ y: photoY }}
           >
-            <motion.div
-              className="relative group cursor-pointer"
-              initial={{ scale: 0.8, opacity: 0, rotateY: -30 }}
-              animate={{ scale: 1, opacity: 1, rotateY: 0 }}
-              transition={{ duration: 1, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={{ scale: 1.02 }}
-            >
-              {/* Photo container */}
-              <div
-                className="relative w-64 h-64 sm:w-80 sm:h-80 lg:w-96 lg:h-96
-                         rounded-3xl overflow-hidden
-                         transition-shadow duration-500 ease-out"
-              >
-                {/* Gradient border effect */}
-                <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-cyan-500/30 via-transparent to-purple-500/30 p-[2px]">
-                  <div className="w-full h-full rounded-3xl bg-[#0a0a0a] overflow-hidden">
-                    {/* Placeholder image */}
-                    <div className="w-full h-full bg-gradient-to-br from-white/5 to-white/[0.02] flex items-center justify-center">
-                      <div className="text-center">
-                        <motion.div 
-                          className="w-24 h-24 mx-auto rounded-full bg-gradient-to-br from-cyan-500/20 to-purple-500/20 flex items-center justify-center mb-4"
-                          animate={{ rotate: [0, 5, -5, 0] }}
-                          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                        >
-                          <span className="text-4xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
-                            MR
-                          </span>
-                        </motion.div>
-                        <p className="text-xs text-white/30 font-mono">
-                          // Photo placeholder
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Ambient glow effect */}
-                <div className="absolute -inset-4 bg-gradient-to-r from-cyan-500/20 to-purple-500/20 rounded-3xl blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
-              </div>
-
-              {/* Status indicator */}
-              <motion.div 
-                className="absolute -bottom-2 -right-2 flex items-center gap-2 glass-panel px-3 py-1.5 rounded-full"
-                initial={{ scale: 0, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: 1, type: "spring", stiffness: 200 }}
-              >
-                <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse-glow" />
-                <span className="text-xs text-white/60 font-mono">online</span>
-              </motion.div>
-            </motion.div>
+            <Lanyard 
+              position={[0, 0, 35]} 
+              gravity={[0, -40, 0]} 
+              fov={25}
+              transparent={true}
+              className="w-full max-w-[400px] lg:max-w-[500px]"
+            />
           </motion.div>
         </div>
       </div>

@@ -1,12 +1,12 @@
 "use client"
 
-import { Header } from "@/components/header"
-import { Hero } from "@/components/hero"
-import { WorkGrid } from "@/components/work-grid"
-import { TechMarquee } from "@/components/tech-marquee"
-import { Footer } from "@/components/footer"
-import { SmoothScroll } from "@/components/smooth-scroll"
-import { Cursor } from "@/components/cursor"
+import { Header } from "@/app/components/header"
+import { Hero } from "@/app/components/hero"
+import { WorkGrid } from "@/app/components/work-grid"
+import { TechMarquee } from "@/app/components/tech-marquee"
+import { Footer } from "@/app/components/footer"
+import { SmoothScroll } from "@/app/components/smooth-scroll"
+import { Cursor } from "@/app/components/cursor"
 
 export default function Home() {
   return (
