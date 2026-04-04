@@ -15,7 +15,7 @@ import {
 import { MeshLineGeometry, MeshLineMaterial } from 'meshline';
 import * as THREE from 'three';
 
-const cardGLB = 'https://assets.vercel.com/image/upload/contentful/image/e5382hct74si/5hu9yz3ZZWGsDeepqyRM6t/1e2a0487771732560350d268d00c3098/card.glb';
+const cardGLB = '/card.glb';
 const lanyard = '/lanyard.png';
 
 extend({ MeshLineGeometry, MeshLineMaterial });
@@ -104,6 +104,7 @@ function Band({ maxSpeed = 50, minSpeed = 0, isMobile = false }: BandProps) {
   const j2 = useRef<any>(null);
   const j3 = useRef<any>(null);
   const card = useRef<any>(null);
+  const swayOffset = useRef(0);
 
   const vec = new THREE.Vector3();
   const ang = new THREE.Vector3();
@@ -132,19 +133,23 @@ function Band({ maxSpeed = 50, minSpeed = 0, isMobile = false }: BandProps) {
   useRopeJoint(j2, j3, [[0, 0, 0], [0, 0, 0], 1]);
   useSphericalJoint(j3, card, [
     [0, 0, 0],
-    [0, 1.45, 0]
+    [0, 12, 0]
   ]);
 
   useEffect(() => {
     if (hovered) {
-      document.body.style.cursor = dragged ? 'grabbing' : 'grab';
+      document.body.style.cursor = 'none';
       return () => {
-        document.body.style.cursor = 'auto';
+        document.body.style.cursor = 'none';
       };
     }
   }, [hovered, dragged]);
 
   useFrame((state, delta) => {
+    // Horizontal sway animation - card moves left to right automatically
+    swayOffset.current += delta * 0.8;
+    const swayX = Math.sin(swayOffset.current) * 0.5;
+    
     if (dragged && typeof dragged !== 'boolean') {
       vec.set(state.pointer.x, state.pointer.y, 0.5).unproject(state.camera);
       dir.copy(vec).sub(state.camera.position).normalize();
@@ -165,6 +170,15 @@ function Band({ maxSpeed = 50, minSpeed = 0, isMobile = false }: BandProps) {
           delta * (minSpeed + clampedDistance * (maxSpeed - minSpeed))
         );
       });
+      // Apply horizontal sway to card when not being dragged
+      if (!dragged && card.current) {
+        const currentPos = card.current.translation();
+        card.current.setTranslation({
+          x: currentPos.x + (swayX - (currentPos.x - j3.current.translation().x)) * delta * 2,
+          y: currentPos.y,
+          z: currentPos.z
+        });
+      }
       curve.points[0].copy(j3.current.translation());
       curve.points[1].copy(j2.current.lerped);
       curve.points[2].copy(j1.current.lerped);
@@ -181,27 +195,27 @@ function Band({ maxSpeed = 50, minSpeed = 0, isMobile = false }: BandProps) {
 
   return (
     <>
-      <group position={[0, 4, 0]}>
-        <RigidBody ref={fixed} {...segmentProps} type={'fixed' as RigidBodyProps['type']} />
-        <RigidBody position={[0.5, 0, 0]} ref={j1} {...segmentProps} type={'dynamic' as RigidBodyProps['type']}>
-          <BallCollider args={[0.1]} />
+      <group position={[0, 5, 0]}>
+        <RigidBody ref={fixed} position={[0, 4, 0]} {...segmentProps} type={'fixed' as RigidBodyProps['type']} />
+        <RigidBody position={[0, 2, 0]} ref={j1} {...segmentProps} type={'dynamic' as RigidBodyProps['type']}>
+          <BallCollider args={[0.15]} />
         </RigidBody>
-        <RigidBody position={[1, 0, 0]} ref={j2} {...segmentProps} type={'dynamic' as RigidBodyProps['type']}>
-          <BallCollider args={[0.1]} />
+        <RigidBody position={[0, -5, 0]} ref={j2} {...segmentProps} type={'dynamic' as RigidBodyProps['type']}>
+          <BallCollider args={[0.15]} />
         </RigidBody>
-        <RigidBody position={[1.5, 0, 0]} ref={j3} {...segmentProps} type={'dynamic' as RigidBodyProps['type']}>
-          <BallCollider args={[0.1]} />
+        <RigidBody position={[0, -12, 0]} ref={j3} {...segmentProps} type={'dynamic' as RigidBodyProps['type']}>
+          <BallCollider args={[0.15]} />
         </RigidBody>
         <RigidBody
-          position={[2, 0, 0]}
+          position={[0, -1, 0]}
           ref={card}
           {...segmentProps}
           type={dragged ? ('kinematicPosition' as RigidBodyProps['type']) : ('dynamic' as RigidBodyProps['type'])}
         >
-          <CuboidCollider args={[0.8, 1.125, 0.01]} />
+          <CuboidCollider args={[1.2, 1.6, 0.01]} />
           <group
-            scale={2.25}
-            position={[0, -1.2, -0.05]}
+            scale={9}
+            position={[0, 1.2, -0.05]}
             onPointerOver={() => hover(true)}
             onPointerOut={() => hover(false)}
             onPointerUp={(e: any) => {
@@ -236,8 +250,8 @@ function Band({ maxSpeed = 50, minSpeed = 0, isMobile = false }: BandProps) {
           resolution={isMobile ? [1000, 2000] : [1000, 1000]}
           useMap
           map={texture}
-          repeat={[-4, 1]}
-          lineWidth={1}
+          repeat={[-2, 1]}
+          lineWidth={6}
         />
       </mesh>
     </>
