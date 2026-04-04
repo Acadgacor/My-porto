@@ -2,17 +2,28 @@
 
 import { Header } from "@/app/components/header"
 import { Hero } from "@/app/components/hero"
+import { AboutMe } from "@/app/components/about-me"
 import { WorkGrid } from "@/app/components/work-grid"
 import { TechMarquee } from "@/app/components/tech-marquee"
 import { Footer } from "@/app/components/footer"
 import { SmoothScroll } from "@/app/components/smooth-scroll"
 import { Cursor } from "@/app/components/cursor"
+import { WebProjects } from "@/app/components/web-projects"
+import { useIsMobile } from "@/app/hooks/use-mobile"
+import { useState, useEffect } from "react"
 
 export default function Home() {
+  const isMobile = useIsMobile()
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
   return (
     <>
-      {/* Custom cursor - hidden on touch devices */}
-      <Cursor />
+      {/* Custom cursor - hidden on touch devices and mobile screens */}
+      {mounted && !isMobile && <Cursor />}
       
       <SmoothScroll>
         <main className="relative min-h-screen bg-[#030303]">
@@ -33,8 +44,10 @@ export default function Home() {
           <div className="relative z-10">
             <Header />
             <Hero />
+            <AboutMe />
             <WorkGrid />
             <TechMarquee />
+            <WebProjects />
             <Footer />
           </div>
         </main>

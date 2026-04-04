@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Space_Grotesk, JetBrains_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
+import { LanguageProvider } from './lib/LanguageContext'
 import './globals.css'
 
 const spaceGrotesk = Space_Grotesk({ 
@@ -15,9 +16,11 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 })
 
+import { cvData } from './lib/data'
+
 export const metadata: Metadata = {
-  title: 'Muhammad Rasyad Azizan | Software Engineer',
-  description: 'Software Engineering at Telkom University. Specializing in Scalable AI solutions.',
+  title: `${cvData.name} | Software Engineer`,
+  description: cvData.about[0],
   generator: 'v0.app',
   icons: {
     icon: [
@@ -50,9 +53,11 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
+    <html lang="id" className={`${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
       <body className="font-sans antialiased bg-[#030303] text-white overflow-x-hidden">
-        {children}
+        <LanguageProvider>
+          {children}
+        </LanguageProvider>
         <Analytics />
       </body>
     </html>

@@ -1,7 +1,7 @@
 "use client"
 
-import { useRef, useLayoutEffect } from "react"
-import { ArrowUpRight, Cpu, ShoppingBag, Activity } from "lucide-react"
+import { useRef, useLayoutEffect, useEffect, useState, useCallback } from "react"
+import { Briefcase, Video, MessageSquare, Award } from "lucide-react"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger"
 
@@ -9,54 +9,39 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger)
 }
 
-interface Project {
+import { useLanguage } from "../lib/LanguageContext"
+
+/* ─────────────── Types ─────────────── */
+interface TimelineItem {
   title: string
   subtitle: string
+  period: string
   description: string
   icon: React.ReactNode
   tags: string[]
-  size: "large" | "medium"
   accentColor: "cyan" | "purple" | "mixed"
+  category: "experience" | "achievement"
 }
 
-const projects: Project[] = [
-  {
-    title: "AcadLabs",
-    subtitle: "Multi-Model AI Engine",
-    description:
-      "A sophisticated AI platform enabling seamless switching between multiple language models. Built for researchers and developers who need flexibility and power.",
-    icon: <Cpu className="w-6 h-6" />,
-    tags: ["AI/ML", "Next.js", "Python", "LangChain"],
-    size: "large",
-    accentColor: "cyan",
-  },
-  {
-    title: "Beaulytics",
-    subtitle: "E-Commerce & AI Consultation",
-    description:
-      "AI-powered beauty consultation platform with personalized product recommendations and skin analysis.",
-    icon: <ShoppingBag className="w-6 h-6" />,
-    tags: ["E-Commerce", "AI", "React", "Supabase"],
-    size: "medium",
-    accentColor: "purple",
-  },
-  {
-    title: "Early Warning System",
-    subtitle: "Real-time Data Prototype",
-    description:
-      "Real-time monitoring and alert system for critical data anomalies with predictive analytics.",
-    icon: <Activity className="w-6 h-6" />,
-    tags: ["Real-time", "Data", "Python", "WebSocket"],
-    size: "medium",
-    accentColor: "mixed",
-  },
-]
-
-// Magnetic Project Card with GSAP
-function ProjectCard({ project, index }: { project: Project; index: number }) {
+/* ─────────────── Timeline Card ─────────────── */
+function TimelineCard({
+  item,
+  index,
+  onDotMount,
+}: {
+  item: TimelineItem
+  index: number
+  onDotMount: (index: number, el: HTMLDivElement | null) => void
+}) {
   const cardRef = useRef<HTMLDivElement>(null)
-  const contentRef = useRef<HTMLDivElement>(null)
-  const iconRef = useRef<HTMLDivElement>(null)
+
+  const dotCallbackRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      onDotMount(index, el)
+    },
+    [index, onDotMount]
+  )
+
   const accentGradient = {
     cyan: "from-cyan-500/20 to-cyan-500/0",
     purple: "from-purple-500/20 to-purple-500/0",
@@ -75,221 +60,268 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
     mixed: "from-cyan-500/20 to-purple-500/20",
   }
 
-  // Scroll-triggered animation
-  useLayoutEffect(() => {
-    const ctx = gsap.context(() => {
-      // Initial state
-      gsap.set(cardRef.current, { 
-        opacity: 0, 
-        y: 60,
-        rotateX: -10 
-      })
+  const categoryBadge = {
+    experience: {
+      text: item.tags.find((t) => t !== item.period) || "Experience",
+      className: "text-purple-400 border-purple-500/30 bg-purple-500/10",
+    },
+    achievement: {
+      text: item.tags.find((t) => t !== item.period) || "Achievement",
+      className: "text-cyan-400 border-cyan-500/30 bg-cyan-500/10",
+    },
+  }
 
-      // Scroll trigger animation
-      gsap.to(cardRef.current, {
+  /* Scroll-triggered card entrance */
+  useLayoutEffect(() => {
+    const card = cardRef.current
+    if (!card) return
+
+    const mm = gsap.matchMedia()
+
+    mm.add("(min-width: 768px)", () => {
+      gsap.set(card, { opacity: 0, x: 60, rotateY: -6 })
+      gsap.to(card, {
         opacity: 1,
-        y: 0,
-        rotateX: 0,
-        duration: 0.8,
-        delay: index * 0.15,
+        x: 0,
+        rotateY: 0,
+        duration: 0.9,
+        delay: index * 0.05,
         ease: "power3.out",
         scrollTrigger: {
-          trigger: cardRef.current,
+          trigger: card,
           start: "top 85%",
-          end: "top 50%",
+          end: "top 55%",
           toggleActions: "play none none reverse",
         },
       })
-    }, cardRef)
+    })
 
-    return () => ctx.revert()
+    mm.add("(max-width: 767px)", () => {
+      gsap.set(card, { opacity: 0, y: 30 })
+      gsap.to(card, {
+        opacity: 1,
+        y: 0,
+        duration: 0.5,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: card,
+          start: "top 92%",
+          toggleActions: "play none none none",
+        },
+      })
+    })
+
+    return () => mm.revert()
   }, [index])
 
-  // Magnetic hover effect
+  /* Magnetic hover (desktop only) */
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current || !contentRef.current) return
-    
+    if (!cardRef.current) return
     const rect = cardRef.current.getBoundingClientRect()
     const x = e.clientX - rect.left - rect.width / 2
     const y = e.clientY - rect.top - rect.height / 2
-    
     gsap.to(cardRef.current, {
-      rotateY: x * 0.02,
-      rotateX: -y * 0.02,
-      duration: 0.5,
-      ease: "power2.out"
-    })
-    
-    gsap.to(contentRef.current, {
-      x: x * 0.02,
-      y: y * 0.02,
-      duration: 0.5,
-      ease: "power2.out"
-    })
-
-    // Icon animation
-    gsap.to(iconRef.current, {
-      scale: 1.1,
-      rotate: 5,
-      duration: 0.3,
-      ease: "back.out(1.7)"
+      rotateY: x * 0.015,
+      rotateX: -y * 0.015,
+      duration: 0.4,
+      ease: "power2.out",
     })
   }
 
   const handleMouseLeave = () => {
-    if (!cardRef.current || !contentRef.current) return
-    
+    if (!cardRef.current) return
     gsap.to(cardRef.current, {
       rotateY: 0,
       rotateX: 0,
       y: 0,
-      duration: 0.7,
-      ease: "elastic.out(1, 0.5)"
-    })
-    
-    gsap.to(contentRef.current, {
-      x: 0,
-      y: 0,
-      duration: 0.7,
-      ease: "elastic.out(1, 0.5)"
-    })
-
-    gsap.to(iconRef.current, {
-      scale: 1,
-      rotate: 0,
-      duration: 0.3,
-      ease: "power2.out"
+      duration: 0.6,
+      ease: "elastic.out(1, 0.5)",
     })
   }
 
   const handleMouseEnter = () => {
     if (!cardRef.current) return
-    
-    gsap.to(cardRef.current, {
-      y: -8,
-      duration: 0.3,
-      ease: "power2.out"
-    })
-  }
-
-  const cardVariants = {
-    hidden: { opacity: 0, y: 60, rotateX: -10 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      rotateX: 0,
-      transition: {
-        duration: 0.8,
-        delay: index * 0.15,
-        ease: [0.22, 1, 0.36, 1]
-      }
-    }
+    gsap.to(cardRef.current, { y: -6, duration: 0.3, ease: "power2.out" })
   }
 
   return (
-    <div
-      ref={cardRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      onMouseEnter={handleMouseEnter}
-      className={`
-        group relative glass-panel rounded-2xl p-6 sm:p-8
-        transition-colors duration-500 ease-out cursor-pointer
-        ${borderHover[project.accentColor]}
-        hover:bg-white/[0.04]
-        ${project.size === "large" ? "col-span-1 md:col-span-2 row-span-2" : "col-span-1"}
-      `}
-      style={{ transformStyle: "preserve-3d" }}
-    >
-      {/* Gradient overlay on hover */}
+    <div className="relative flex items-start">
+      {/* ── Timeline Dot (positioned on the vertical line) ── */}
       <div
-        className={`
-          absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100
-          transition-opacity duration-500 pointer-events-none
-          bg-gradient-to-br ${accentGradient[project.accentColor]}
-        `}
+        ref={dotCallbackRef}
+        className="
+          relative z-10 flex-shrink-0
+          w-3 h-3 md:w-3.5 md:h-3.5
+          rounded-full
+          border-2 border-white/20
+          mt-7 md:mt-8
+          -ml-[21px] md:-ml-[27px]
+          mr-3 md:mr-5
+        "
+        style={{
+          background: "#030303",
+          boxShadow: "0 0 0 3px #030303",
+        }}
       />
 
-      {/* Content */}
-      <div ref={contentRef} className="relative z-10 h-full flex flex-col" style={{ transform: "translateZ(20px)" }}>
-        {/* Header */}
-        <div className="flex items-start justify-between mb-6">
-          {/* Icon */}
-          <div
-            ref={iconRef}
-            className={`
-              w-12 h-12 rounded-xl flex items-center justify-center
-              bg-gradient-to-br ${iconBg[project.accentColor]}
-              border border-white/10
-            `}
-          >
-            <span className="text-white/80">{project.icon}</span>
-          </div>
-
-          {/* Arrow link */}
-          <a
-            href="#"
-            className="w-10 h-10 rounded-full glass-panel flex items-center justify-center
-                     text-white/40 group-hover:text-white
-                     transition-all duration-300
-                     group-hover:bg-white/10"
-          >
-            <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:rotate-45" />
-          </a>
-        </div>
-
-        {/* Title & Subtitle */}
-        <div className="mb-4">
-          <h3 className="text-xl sm:text-2xl font-bold text-white mb-1 tracking-tight">
-            {project.title}
-          </h3>
-          <p className="text-sm text-white/50 font-mono">{project.subtitle}</p>
-        </div>
-
-        {/* Description */}
-        <p className="text-sm sm:text-base text-white/60 leading-relaxed flex-grow">
-          {project.description}
-        </p>
-
-        {/* Tags */}
-        <div className="flex flex-wrap gap-2 mt-6">
-          {project.tags.map((tag) => (
-            <span
-              key={tag}
-              className="px-3 py-1 text-xs font-mono text-white/50 
-                       bg-white/5 rounded-full border border-white/10
-                       transition-all duration-300 hover:bg-white/10 hover:text-white/70"
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
-
-        {/* Bottom accent line - appears on hover */}
+      {/* ── Content Card ── */}
+      <div
+        ref={cardRef}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        onMouseEnter={handleMouseEnter}
+        className={`
+          group relative flex-1 glass-panel rounded-2xl p-5 sm:p-7
+          transition-colors duration-500 ease-out cursor-pointer
+          ${borderHover[item.accentColor]}
+          hover:bg-white/[0.04]
+        `}
+        style={{ transformStyle: "preserve-3d", perspective: "800px" }}
+      >
+        {/* Gradient overlay on hover */}
         <div
           className={`
-            absolute bottom-0 left-6 right-6 h-[2px] rounded-full
-            transform scale-x-0 group-hover:scale-x-100
-            transition-transform duration-500 origin-center
-            ${project.accentColor === "cyan" ? "bg-gradient-to-r from-transparent via-cyan-500 to-transparent" : ""}
-            ${project.accentColor === "purple" ? "bg-gradient-to-r from-transparent via-purple-500 to-transparent" : ""}
-            ${project.accentColor === "mixed" ? "bg-gradient-to-r from-cyan-500 via-purple-500 to-cyan-500" : ""}
+            absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100
+            transition-opacity duration-500 pointer-events-none
+            bg-gradient-to-br ${accentGradient[item.accentColor]}
           `}
         />
+
+        {/* Card inner content */}
+        <div className="relative z-10">
+          {/* Top row: badge + period */}
+          <div className="flex flex-wrap items-center gap-2 mb-4">
+            <span
+              className={`
+                px-3 py-1 text-[10px] font-mono uppercase tracking-widest
+                rounded-full border ${categoryBadge[item.category].className}
+              `}
+            >
+              {categoryBadge[item.category].text}
+            </span>
+            <span className="text-xs font-mono text-white/40">{item.period}</span>
+          </div>
+
+          {/* Icon + Title */}
+          <div className="flex items-start gap-3 mb-2">
+            <div
+              className={`
+                w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0
+                bg-gradient-to-br ${iconBg[item.accentColor]}
+                border border-white/10
+              `}
+            >
+              <span className="text-white/80">{item.icon}</span>
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight leading-tight">
+                {item.title}
+              </h3>
+              <p className="text-sm text-white/50 font-mono leading-tight mt-0.5">
+                {item.subtitle}
+              </p>
+            </div>
+          </div>
+
+          {/* Description */}
+          <p className="text-sm text-white/55 leading-relaxed mt-3">{item.description}</p>
+
+          {/* Tags */}
+          <div className="flex flex-wrap gap-2 mt-4">
+            {item.tags.map((tag) => (
+              <span
+                key={tag}
+                className="px-3 py-1 text-[11px] font-mono text-white/45
+                           bg-white/5 rounded-full border border-white/10
+                           transition-all duration-300 hover:bg-white/10 hover:text-white/70"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+
+          {/* Bottom accent line on hover */}
+          <div
+            className={`
+              absolute bottom-0 left-5 right-5 h-[2px] rounded-full
+              transform scale-x-0 group-hover:scale-x-100
+              transition-transform duration-500 origin-center
+              ${item.accentColor === "cyan" ? "bg-gradient-to-r from-transparent via-cyan-500 to-transparent" : ""}
+              ${item.accentColor === "purple" ? "bg-gradient-to-r from-transparent via-purple-500 to-transparent" : ""}
+              ${item.accentColor === "mixed" ? "bg-gradient-to-r from-cyan-500 via-purple-500 to-cyan-500" : ""}
+            `}
+          />
+        </div>
       </div>
     </div>
   )
 }
 
+/* ─────────────── Main WorkGrid (Animated Vertical Timeline) ─────────────── */
 export function WorkGrid() {
   const sectionRef = useRef<HTMLElement>(null)
   const headerRef = useRef<HTMLDivElement>(null)
-  const gridRef = useRef<HTMLDivElement>(null)
+  const timelineTrackRef = useRef<HTMLDivElement>(null)
+  const progressLineRef = useRef<HTMLDivElement>(null)
+  const dotEls = useRef<(HTMLDivElement | null)[]>([])
 
-  // Header scroll animation
+  const [mounted, setMounted] = useState(false)
+
+  const { t } = useLanguage()
+
+  /* ── Build unified timeline data ── */
+  const timelineItems: TimelineItem[] = [
+    ...t.cvData.experiences.map((exp, idx) => {
+      const isVideo =
+        exp.role.toLowerCase().includes("video") || exp.role.toLowerCase().includes("media")
+      return {
+        title: exp.company,
+        subtitle: exp.role,
+        period: exp.period,
+        description:
+          exp.responsibilities[0] +
+          (exp.responsibilities.length > 1 ? " " + exp.responsibilities[1] : ""),
+        icon: isVideo ? <Video className="w-5 h-5" /> : <Briefcase className="w-5 h-5" />,
+        tags: [exp.role.split(" ")[0], t.work.expTab],
+        accentColor: (idx % 2 === 0 ? "purple" : "mixed") as "purple" | "mixed",
+        category: "experience" as const,
+      }
+    }),
+    ...t.cvData.achievements.map((achiev) => {
+      const isUIUX = achiev.title.toLowerCase().includes("ui/ux")
+      return {
+        title: achiev.title,
+        subtitle: achiev.date,
+        period: achiev.date,
+        description: achiev.description ? achiev.description.join(" ") : "Achievement unlocked.",
+        icon: isUIUX ? (
+          <MessageSquare className="w-5 h-5" />
+        ) : (
+          <Award className="w-5 h-5" />
+        ),
+        tags: [t.work.achTab, achiev.date.split(" ").pop() || "2023"],
+        accentColor: "cyan" as const,
+        category: "achievement" as const,
+      }
+    }),
+  ]
+
+  /* Store dot refs from children */
+  const handleDotMount = useCallback((index: number, el: HTMLDivElement | null) => {
+    dotEls.current[index] = el
+  }, [])
+
+  /* ── Prevent hydration issues ── */
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  /* ── Header animation ── */
   useLayoutEffect(() => {
-    const ctx = gsap.context(() => {
-      // Header animation
+    if (!mounted) return
+    const mm = gsap.matchMedia()
+
+    mm.add("(min-width: 768px)", () => {
       gsap.from(headerRef.current, {
         opacity: 0,
         y: 40,
@@ -301,31 +333,142 @@ export function WorkGrid() {
           toggleActions: "play none none reverse",
         },
       })
+    })
 
-      // Grid stagger animation is handled by individual cards
-    }, sectionRef)
+    mm.add("(max-width: 767px)", () => {
+      gsap.from(headerRef.current, {
+        opacity: 0,
+        y: 20,
+        duration: 0.5,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: headerRef.current,
+          start: "top 92%",
+          toggleActions: "play none none none",
+        },
+      })
+    })
 
-    return () => ctx.revert()
-  }, [])
+    return () => mm.revert()
+  }, [mounted])
+
+  /* ── Timeline progress line + dot activation ── */
+  useLayoutEffect(() => {
+    if (!mounted) return
+
+    const track = timelineTrackRef.current
+    const progress = progressLineRef.current
+    if (!track || !progress) return
+
+    // Allow a small tick for dot refs to settle
+    const raf = requestAnimationFrame(() => {
+      const ctx = gsap.context(() => {
+        /* Progress line: scaleY from 0 → 1, scrub with scroll */
+        gsap.set(progress, { scaleY: 0, transformOrigin: "top center" })
+
+        gsap.to(progress, {
+          scaleY: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: track,
+            start: "top 70%",
+            end: "bottom 30%",
+            scrub: 0.3,
+          },
+        })
+
+        /* Dot glow activation */
+        dotEls.current.forEach((dot) => {
+          if (!dot) return
+
+          gsap.to(dot, {
+            scale: 1.3,
+            borderColor: "rgba(6,182,212,1)",
+            backgroundColor: "rgba(6,182,212,0.3)",
+            boxShadow:
+              "0 0 10px 2px rgba(6,182,212,0.4), 0 0 0 3px #030303",
+            duration: 0.4,
+            ease: "back.out(1.7)",
+            scrollTrigger: {
+              trigger: dot,
+              start: "top 72%",
+              end: "top 50%",
+              scrub: false,
+              toggleActions: "play none none reverse",
+            },
+          })
+        })
+      }, track)
+
+      // Store cleanup
+      ;(track as unknown as Record<string, unknown>).__gsapCtx = ctx
+    })
+
+    return () => {
+      cancelAnimationFrame(raf)
+      const ctx = (track as unknown as Record<string, unknown>).__gsapCtx as
+        | gsap.Context
+        | undefined
+      if (ctx) ctx.revert()
+    }
+  }, [mounted, timelineItems.length])
 
   return (
-    <section ref={sectionRef} id="work" className="relative py-24 sm:py-32 px-6">
-      <div className="max-w-7xl mx-auto">
-        {/* Section Header */}
-        <div ref={headerRef} className="mb-16">
-          <span className="text-sm font-mono text-cyan-400 tracking-widest uppercase">
-            Selected Work
+    <section ref={sectionRef} id="work" className="relative py-24 sm:py-32 px-4 sm:px-6">
+      <div className="max-w-4xl mx-auto">
+        {/* ── Section Header ── */}
+        <div ref={headerRef} className="mb-16 sm:mb-20 text-center md:text-left">
+          <span className="inline-block text-sm font-mono text-purple-400 tracking-widest uppercase mb-4">
+            {t.work.expTab} &amp; {t.work.achTab}
           </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mt-4 tracking-tight">
-            <span className="text-balance">Projects that push boundaries.</span>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight">
+            <span className="text-balance">
+              {t.work.titlePrefix}{" "}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-400">
+                {t.work.titleHighlight}
+              </span>
+            </span>
           </h2>
         </div>
 
-        {/* Asymmetrical Bento Grid */}
-        <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-          {projects.map((project, index) => (
-            <ProjectCard key={project.title} project={project} index={index} />
-          ))}
+        {/* ── Timeline Container ── */}
+        <div
+          ref={timelineTrackRef}
+          className="relative pl-7 md:pl-10"
+        >
+          {/* ── Static background line ── */}
+          <div
+            className="
+              absolute left-[7px] md:left-[9px] top-0 bottom-0
+              w-[2px] rounded-full
+            "
+            style={{ background: "rgba(255,255,255,0.08)" }}
+          />
+
+          {/* ── Animated progress line (gradient, grows via scaleY) ── */}
+          <div
+            ref={progressLineRef}
+            className="
+              absolute left-[7px] md:left-[9px] top-0 bottom-0
+              w-[2px] rounded-full
+            "
+            style={{
+              background:
+                "linear-gradient(180deg, #a855f7 0%, #06b6d4 50%, #a855f7 100%)",
+            }}
+          />
+
+          {/* ── Timeline Items ── */}
+          <div className="flex flex-col gap-8 md:gap-12">
+            {timelineItems.map((item, index) => (
+              <TimelineCard
+                key={`${item.title}-${index}`}
+                item={item}
+                index={index}
+                onDotMount={handleDotMount}
+              />
+            ))}
+          </div>
         </div>
       </div>
     </section>

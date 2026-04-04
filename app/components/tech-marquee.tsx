@@ -8,22 +8,39 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger)
 }
 
-const technologies = [
-  { name: "Next.js", icon: "N" },
-  { name: "Supabase", icon: "S" },
-  { name: "Framer", icon: "F" },
-  { name: "Tailwind", icon: "T" },
-  { name: "React", icon: "R" },
-  { name: "Python", icon: "Py" },
-  { name: "Figma", icon: "Fi" },
-  { name: "TypeScript", icon: "TS" },
-]
+import { techStack } from "../lib/data"
+import { FaReact, FaPython, FaJava, FaUbuntu, FaFigma } from "react-icons/fa"
+import { SiNextdotjs, SiTypescript, SiJavascript, SiTailwindcss, SiGreensock, SiSupabase, SiN8N, SiLangchain } from "react-icons/si"
+import { TbApi } from "react-icons/tb"
+import { MdDesignServices } from "react-icons/md"
+import { BsTerminal } from "react-icons/bs"
 
-function TechItem({ name, icon }: { name: string; icon: string }) {
+const getTechIcon = (name: string) => {
+  switch (name) {
+    case "Next.js": return <SiNextdotjs />;
+    case "React.js": return <FaReact />;
+    case "TypeScript": return <SiTypescript />;
+    case "JavaScript": return <SiJavascript />;
+    case "Tailwind CSS": return <SiTailwindcss />;
+    case "GSAP": return <SiGreensock />;
+    case "Supabase": return <SiSupabase />;
+    case "Python": return <FaPython />;
+    case "Java": return <FaJava />;
+    case "Ubuntu Server": return <FaUbuntu />;
+    case "LangChain": return <SiLangchain />;
+    case "n8n": return <SiN8N />;
+    case "API Integration": return <TbApi />;
+    case "Figma": return <FaFigma />;
+    case "UI/UX Design": return <MdDesignServices />;
+    default: return <BsTerminal />;
+  }
+};
+
+function TechItem({ name }: { name: string }) {
   return (
     <div className="flex items-center gap-4 px-8 py-4 group cursor-default">
-      <span className="text-2xl text-white/30 group-hover:text-cyan-400 transition-colors duration-300 font-mono font-bold">
-        {icon}
+      <span className="text-3xl text-white/30 group-hover:text-cyan-400 transition-colors duration-300">
+        {getTechIcon(name)}
       </span>
       <span className="text-xl sm:text-2xl font-medium text-white/40 whitespace-nowrap tracking-wide group-hover:text-white/80 transition-colors duration-300">
         {name}
@@ -105,16 +122,16 @@ export function TechMarquee() {
             className="flex shrink-0 animate-marquee"
           >
             {/* Double the items for seamless loop */}
-            {[...technologies, ...technologies].map((tech, i) => (
-              <TechItem key={`${tech.name}-${i}`} name={tech.name} icon={tech.icon} />
+            {[...techStack, ...techStack].map((tech, i) => (
+              <TechItem key={`${tech}-${i}`} name={tech} />
             ))}
           </div>
           <div 
             className="flex shrink-0 animate-marquee"
           >
             {/* Double the items for seamless loop */}
-            {[...technologies, ...technologies].map((tech, i) => (
-              <TechItem key={`${tech.name}-dup-${i}`} name={tech.name} icon={tech.icon} />
+            {[...techStack, ...techStack].map((tech, i) => (
+              <TechItem key={`${tech}-dup-${i}`} name={tech} />
             ))}
           </div>
         </div>
