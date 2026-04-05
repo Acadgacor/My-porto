@@ -40,11 +40,45 @@ function MagneticSocialButton({ href, getHref, icon, label, lang, whatsappMessag
   }
 
   return (
-    <a ref={buttonRef} href={finalHref} aria-label={label} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}
-      className="w-11 h-11 rounded-full glass-panel flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-colors duration-300">
+    <a ref={buttonRef} href={finalHref} target="_blank" rel="noopener noreferrer" aria-label={label} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}
+      className="w-11 h-11 rounded-full glass-panel flex items-center justify-center text-white/50 hover:text-white hover:bg-white/10 transition-all duration-300 hover:shadow-[0_0_12px_rgba(6,182,212,0.15)]">
       <span ref={iconRef}>{icon}</span>
     </a>
   )
+}
+
+/* ── Animated year counter ── */
+function AnimatedYear({ year }: { year: number }) {
+  const yearRef = useRef<HTMLSpanElement>(null)
+  const [displayed, setDisplayed] = useState(false)
+
+  useLayoutEffect(() => {
+    if (!yearRef.current || displayed) return
+
+    const el = yearRef.current
+    const obj = { val: year - 3 }
+
+    const ctx = gsap.context(() => {
+      gsap.to(obj, {
+        val: year,
+        duration: 1.5,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: el,
+          start: "top 90%",
+          toggleActions: "play none none none",
+        },
+        onUpdate: () => {
+          el.textContent = Math.round(obj.val).toString()
+        },
+        onComplete: () => setDisplayed(true),
+      })
+    })
+
+    return () => ctx.revert()
+  }, [year, displayed])
+
+  return <span ref={yearRef}>{year}</span>
 }
 
 function MagneticContactButton({ children }: { children: React.ReactNode }) {
@@ -77,7 +111,7 @@ function MagneticContactButton({ children }: { children: React.ReactNode }) {
 
   return (
     <a ref={buttonRef} href={href} target={isMobile ? "_self" : "_blank"} rel={isMobile ? undefined : "noopener noreferrer"} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}
-      className="mt-8 inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full text-sm font-medium text-white transition-all duration-300 hover:shadow-[0_0_40px_rgba(6,182,212,0.4)]">
+      className="mt-8 inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full text-sm font-medium text-white transition-all duration-300 hover:shadow-[0_0_40px_rgba(6,182,212,0.4)] ripple-container">
       <Mail className="w-4 h-4" /><span ref={contentRef}>{children}</span>
     </a>
   )
@@ -98,25 +132,46 @@ export function Footer() {
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from(cardRef.current, {
-        opacity: 0, y: 60, scale: 0.95, duration: 0.8, ease: "power3.out",
+      // Card entrance
+      gsap.set(cardRef.current, { opacity: 0, y: 60, scale: 0.95 })
+      gsap.to(cardRef.current, {
+        opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "power3.out",
         scrollTrigger: { trigger: cardRef.current, start: "top 85%", toggleActions: "play none none reverse" }
       })
+
+      // Text timeline
       const tl = gsap.timeline({ scrollTrigger: { trigger: cardRef.current, start: "top 80%", toggleActions: "play none none reverse" } })
-      tl.from(line1Ref.current, { y: 60, opacity: 0, duration: 0.8, ease: "power3.out" })
-        .from(line2Ref.current, { y: 60, opacity: 0, duration: 0.8, ease: "power3.out" }, "-=0.6")
-        .from(descRef.current, { y: 30, opacity: 0, duration: 0.6, ease: "power3.out" }, "-=0.4")
-        .from(buttonRef.current, { y: 20, opacity: 0, duration: 0.6, ease: "back.out(1.7)" }, "-=0.3")
-      gsap.from(socialRef.current?.children || [], {
-        scale: 0.5, opacity: 0, duration: 0.5, stagger: 0.1, ease: "back.out(1.7)",
-        scrollTrigger: { trigger: socialRef.current, start: "top 85%", toggleActions: "play none none reverse" }
-      })
-      gsap.from(statusRef.current, {
-        scale: 0, opacity: 0, duration: 0.5, ease: "back.out(1.7)",
+
+      gsap.set(line1Ref.current, { y: 60, opacity: 0 })
+      gsap.set(line2Ref.current, { y: 60, opacity: 0 })
+      gsap.set(descRef.current, { y: 30, opacity: 0 })
+      gsap.set(buttonRef.current, { y: 20, opacity: 0 })
+
+      tl.to(line1Ref.current, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out" })
+        .to(line2Ref.current, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out" }, "-=0.6")
+        .to(descRef.current, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, "-=0.4")
+        .to(buttonRef.current, { y: 0, opacity: 1, duration: 0.6, ease: "back.out(1.7)" }, "-=0.3")
+
+      // Social buttons
+      if (socialRef.current?.children) {
+        gsap.set(Array.from(socialRef.current.children), { scale: 0.5, opacity: 0 })
+        gsap.to(Array.from(socialRef.current.children), {
+          scale: 1, opacity: 1, duration: 0.5, stagger: 0.1, ease: "back.out(1.7)",
+          scrollTrigger: { trigger: socialRef.current, start: "top 85%", toggleActions: "play none none reverse" }
+        })
+      }
+
+      // Status
+      gsap.set(statusRef.current, { scale: 0, opacity: 0 })
+      gsap.to(statusRef.current, {
+        scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.7)",
         scrollTrigger: { trigger: statusRef.current, start: "top 90%", toggleActions: "play none none reverse" }
       })
-      gsap.from(bottomRef.current, {
-        y: 20, opacity: 0, duration: 0.6, delay: 0.3, ease: "power3.out",
+
+      // Bottom
+      gsap.set(bottomRef.current, { y: 20, opacity: 0 })
+      gsap.to(bottomRef.current, {
+        y: 0, opacity: 1, duration: 0.6, delay: 0.3, ease: "power3.out",
         scrollTrigger: { trigger: bottomRef.current, start: "top 95%", toggleActions: "play none none reverse" }
       })
     }, footerRef)
@@ -134,7 +189,7 @@ export function Footer() {
                 <span className="text-balance inline-block overflow-hidden">
                   <span ref={line1Ref} className="inline-block">{t.footer.build}</span>
                   <br />
-                  <span ref={line2Ref} className="inline-block bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">{t.footer.extraordinary}</span>
+                  <span ref={line2Ref} className="inline-block bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent text-glow-cyan">{t.footer.extraordinary}</span>
                 </span>
               </h3>
               <p ref={descRef} className="mt-4 text-white/50 max-w-md leading-relaxed">
@@ -164,7 +219,7 @@ export function Footer() {
           </div>
         </div>
         <div ref={bottomRef} className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-white/40">
-          <p className="font-mono">&copy; {currentYear} {t.cvData.name}</p>
+          <p className="font-mono">&copy; <AnimatedYear year={currentYear} /> {t.cvData.name}</p>
         </div>
       </div>
     </footer>

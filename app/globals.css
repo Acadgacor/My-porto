@@ -31,6 +31,10 @@
   --gradient-purple: #a855f7;
   --glass-bg: rgba(255, 255, 255, 0.03);
   --glass-border: rgba(255, 255, 255, 0.1);
+
+  /* Spacing scale */
+  --space-section: clamp(4rem, 8vw, 8rem);
+  --space-block: clamp(2rem, 4vw, 4rem);
 }
 
 @theme inline {
@@ -72,6 +76,10 @@
   }
 }
 
+/* ═════════════════════════════════════════════════
+   ANIMATIONS
+   ═════════════════════════════════════════════════ */
+
 /* Infinite Marquee Animation */
 @keyframes marquee {
   0% {
@@ -100,6 +108,166 @@
   background-size: 200% 200%;
   animation: gradient-shift 8s ease infinite;
 }
+
+/* Shimmer sweep effect for cards */
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-100%) skewX(-15deg);
+  }
+  100% {
+    transform: translateX(200%) skewX(-15deg);
+  }
+}
+
+.shimmer-on-enter {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer-on-enter::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.04),
+    transparent
+  );
+  transform: translateX(-100%) skewX(-15deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.shimmer-on-enter.shimmer-active::after {
+  animation: shimmer-sweep 0.8s ease-out forwards;
+}
+
+/* Text glow — subtle, dark-mode friendly */
+.text-glow-cyan {
+  text-shadow: 0 0 20px rgba(6, 182, 212, 0.15), 0 0 40px rgba(6, 182, 212, 0.08);
+}
+
+.text-glow-purple {
+  text-shadow: 0 0 20px rgba(168, 85, 247, 0.15), 0 0 40px rgba(168, 85, 247, 0.08);
+}
+
+/* Glowing underline — used under hero subtitle */
+@keyframes glow-underline-slide {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  60% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0.6;
+  }
+}
+
+.glow-underline {
+  position: relative;
+  display: inline-block;
+}
+
+.glow-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, #06b6d4, #a855f7);
+  border-radius: 2px;
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  box-shadow: 0 0 8px rgba(6, 182, 212, 0.2);
+}
+
+.glow-underline.animate::after {
+  animation: glow-underline-slide 1s 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Floating animation — gentle bob */
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-float {
+  animation: float-gentle 4s ease-in-out infinite;
+}
+
+/* Ripple effect for CTA buttons */
+@keyframes ripple-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+.ripple-container {
+  position: relative;
+  overflow: visible;
+}
+
+.ripple-container::before,
+.ripple-container::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 1px solid rgba(6, 182, 212, 0.2);
+  pointer-events: none;
+}
+
+.ripple-container::before {
+  animation: ripple-ring 2.5s ease-out infinite;
+}
+
+.ripple-container::after {
+  animation: ripple-ring 2.5s 1.25s ease-out infinite;
+}
+
+/* Section divider animation */
+@keyframes divider-expand {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes divider-diamond-pulse {
+  0%, 100% {
+    transform: rotate(45deg) scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: rotate(45deg) scale(1.3);
+    opacity: 0.8;
+  }
+}
+
+/* ═════════════════════════════════════════════════
+   GLASS & GLOW
+   ═════════════════════════════════════════════════ */
 
 /* Glass Panel Styles */
 .glass-panel {
@@ -134,6 +302,10 @@
   animation: pulse-glow 2s ease-in-out infinite;
 }
 
+/* ═════════════════════════════════════════════════
+   SCROLL & CURSOR
+   ═════════════════════════════════════════════════ */
+
 /* Smooth scroll behavior */
 html {
   scroll-behavior: smooth;
@@ -156,22 +328,22 @@ html {
   color: #fafafa;
 }
 
-/* Scrollbar styling */
+/* Scrollbar styling — gradient thumb */
 ::-webkit-scrollbar {
   width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #4b5563;
+  background: #0a0a0a;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, rgba(6, 182, 212, 0.3), rgba(168, 85, 247, 0.3));
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: linear-gradient(180deg, rgba(6, 182, 212, 0.5), rgba(168, 85, 247, 0.5));
 }
 
 /* Text reveal animation helper */
@@ -181,4 +353,53 @@ html {
 
 .reveal-text > * {
   display: inline-block;
+}
+
+/* ═════════════════════════════════════════════════
+   ACCESSIBILITY
+   ═════════════════════════════════════════════════ */
+
+/* Focus visible — keyboard navigation */
+*:focus-visible {
+  outline: 2px solid rgba(6, 182, 212, 0.6);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Screen reader only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Reduced motion — keep gentle fades, remove aggressive movements */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.15s !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Keep opacity transitions (gentle fades) */
+  .animate-marquee,
+  .animate-float,
+  .animate-gradient,
+  .ripple-container::before,
+  .ripple-container::after {
+    animation: none !important;
+  }
+
+  .shimmer-on-enter::after {
+    display: none;
+  }
 }

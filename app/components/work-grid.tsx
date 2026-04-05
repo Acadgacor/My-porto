@@ -71,7 +71,7 @@ function TimelineCard({
     },
   }
 
-  /* Scroll-triggered card entrance */
+  /* Scroll-triggered card entrance — clip-path reveal on desktop */
   useLayoutEffect(() => {
     const card = cardRef.current
     if (!card) return
@@ -79,14 +79,16 @@ function TimelineCard({
     const mm = gsap.matchMedia()
 
     mm.add("(min-width: 768px)", () => {
-      gsap.set(card, { opacity: 0, x: 60, rotateY: -6 })
+      gsap.set(card, {
+        opacity: 0,
+        clipPath: "inset(0 100% 0 0)",
+      })
       gsap.to(card, {
         opacity: 1,
-        x: 0,
-        rotateY: 0,
+        clipPath: "inset(0 0% 0 0)",
         duration: 0.9,
         delay: index * 0.05,
-        ease: "power3.out",
+        ease: "power3.inOut",
         scrollTrigger: {
           trigger: card,
           start: "top 85%",
@@ -157,6 +159,7 @@ function TimelineCard({
           mt-7 md:mt-8
           -ml-[21px] md:-ml-[27px]
           mr-3 md:mr-5
+          transition-all duration-300
         "
         style={{
           background: "#030303",
@@ -172,7 +175,7 @@ function TimelineCard({
         onMouseEnter={handleMouseEnter}
         className={`
           group relative flex-1 glass-panel rounded-2xl p-5 sm:p-7
-          transition-colors duration-500 ease-out cursor-pointer
+          transition-colors duration-500 ease-out cursor-pointer shimmer-on-enter
           ${borderHover[item.accentColor]}
           hover:bg-white/[0.04]
         `}
@@ -208,7 +211,8 @@ function TimelineCard({
               className={`
                 w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0
                 bg-gradient-to-br ${iconBg[item.accentColor]}
-                border border-white/10
+                border border-white/10 group-hover:shadow-[0_0_12px_rgba(6,182,212,0.1)]
+                transition-shadow duration-300
               `}
             >
               <span className="text-white/80">{item.icon}</span>
@@ -261,6 +265,7 @@ function TimelineCard({
 export function WorkGrid() {
   const sectionRef = useRef<HTMLElement>(null)
   const headerRef = useRef<HTMLDivElement>(null)
+  const headerWordsRef = useRef<HTMLHeadingElement>(null)
   const timelineTrackRef = useRef<HTMLDivElement>(null)
   const progressLineRef = useRef<HTMLDivElement>(null)
   const dotEls = useRef<(HTMLDivElement | null)[]>([])
@@ -316,36 +321,40 @@ export function WorkGrid() {
     setMounted(true)
   }, [])
 
-  /* ── Header animation ── */
+  /* ── Header animation (word-by-word) ── */
   useLayoutEffect(() => {
     if (!mounted) return
     const mm = gsap.matchMedia()
 
     mm.add("(min-width: 768px)", () => {
-      gsap.from(headerRef.current, {
-        opacity: 0,
-        y: 40,
-        duration: 0.8,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: headerRef.current,
-          start: "top 85%",
-          toggleActions: "play none none reverse",
-        },
-      })
+      // Section label
+      const label = headerRef.current?.querySelector("span")
+      if (label) {
+        gsap.set(label, { opacity: 0, x: -30 })
+        gsap.to(label, {
+          opacity: 1, x: 0, duration: 0.6, ease: "power3.out",
+          scrollTrigger: { trigger: headerRef.current, start: "top 85%", toggleActions: "play none none reverse" },
+        })
+      }
+
+      // Title words
+      if (headerWordsRef.current) {
+        const words = headerWordsRef.current.querySelectorAll(".word-reveal")
+        if (words.length > 0) {
+          gsap.set(words, { opacity: 0, y: 40, rotateX: -30 })
+          gsap.to(words, {
+            opacity: 1, y: 0, rotateX: 0, stagger: 0.08, duration: 0.7, ease: "back.out(1.4)",
+            scrollTrigger: { trigger: headerRef.current, start: "top 85%", toggleActions: "play none none reverse" },
+          })
+        }
+      }
     })
 
     mm.add("(max-width: 767px)", () => {
-      gsap.from(headerRef.current, {
-        opacity: 0,
-        y: 20,
-        duration: 0.5,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: headerRef.current,
-          start: "top 92%",
-          toggleActions: "play none none none",
-        },
+      gsap.set(headerRef.current, { opacity: 0, y: 20 })
+      gsap.to(headerRef.current, {
+        opacity: 1, y: 0, duration: 0.5, ease: "power2.out",
+        scrollTrigger: { trigger: headerRef.current, start: "top 92%", toggleActions: "play none none none" },
       })
     })
 
@@ -377,16 +386,16 @@ export function WorkGrid() {
           },
         })
 
-        /* Dot glow activation */
+        /* Dot glow activation — enhanced pulse */
         dotEls.current.forEach((dot) => {
           if (!dot) return
 
           gsap.to(dot, {
-            scale: 1.3,
+            scale: 1.4,
             borderColor: "rgba(6,182,212,1)",
-            backgroundColor: "rgba(6,182,212,0.3)",
+            backgroundColor: "rgba(6,182,212,0.35)",
             boxShadow:
-              "0 0 10px 2px rgba(6,182,212,0.4), 0 0 0 3px #030303",
+              "0 0 12px 3px rgba(6,182,212,0.45), 0 0 0 3px #030303",
             duration: 0.4,
             ease: "back.out(1.7)",
             scrollTrigger: {
@@ -396,6 +405,17 @@ export function WorkGrid() {
               scrub: false,
               toggleActions: "play none none reverse",
             },
+          })
+        })
+
+        /* Shimmer activation for timeline cards */
+        const cards = track.querySelectorAll(".shimmer-on-enter")
+        cards.forEach((card) => {
+          ScrollTrigger.create({
+            trigger: card,
+            start: "top 80%",
+            onEnter: () => card.classList.add("shimmer-active"),
+            onLeaveBack: () => card.classList.remove("shimmer-active"),
           })
         })
       }, track)
@@ -413,6 +433,10 @@ export function WorkGrid() {
     }
   }, [mounted, timelineItems.length])
 
+  // Build word-reveal elements for the title
+  const titlePrefixWords = t.work.titlePrefix.split(" ").filter(Boolean)
+  const titleHighlightWords = t.work.titleHighlight.split(" ").filter(Boolean)
+
   return (
     <section ref={sectionRef} id="work" className="relative py-24 sm:py-32 px-4 sm:px-6">
       <div className="max-w-4xl mx-auto">
@@ -421,12 +445,25 @@ export function WorkGrid() {
           <span className="inline-block text-sm font-mono text-purple-400 tracking-widest uppercase mb-4">
             {t.work.expTab} &amp; {t.work.achTab}
           </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight">
+          <h2
+            ref={headerWordsRef}
+            className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight"
+            style={{ perspective: "600px" }}
+          >
             <span className="text-balance">
-              {t.work.titlePrefix}{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-400">
-                {t.work.titleHighlight}
-              </span>
+              {titlePrefixWords.map((word, i) => (
+                <span key={i} className="word-reveal inline-block mr-[0.3em]">
+                  {word}
+                </span>
+              ))}
+              {titleHighlightWords.map((word, i) => (
+                <span
+                  key={`h-${i}`}
+                  className="word-reveal inline-block mr-[0.3em] text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-400"
+                >
+                  {word}
+                </span>
+              ))}
             </span>
           </h2>
         </div>

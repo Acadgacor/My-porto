@@ -9,6 +9,8 @@ import { Footer } from "@/app/components/footer"
 import { SmoothScroll } from "@/app/components/smooth-scroll"
 import { Cursor } from "@/app/components/cursor"
 import { WebProjects } from "@/app/components/web-projects"
+import { Particles } from "@/app/components/particles"
+import { SectionDivider } from "@/app/components/section-divider"
 import { useIsMobile } from "@/app/hooks/use-mobile"
 import { useState, useEffect } from "react"
 
@@ -43,11 +45,22 @@ export default function Home() {
           {/* Content */}
           <div className="relative z-10">
             <Header />
-            <Hero />
+
+            {/* Hero with particle background */}
+            <div className="relative">
+              <Particles />
+              <Hero />
+            </div>
+
+            <SectionDivider variant="glow" />
             <AboutMe />
+            <SectionDivider />
             <WorkGrid />
+            <SectionDivider variant="glow" />
             <TechMarquee />
+            <SectionDivider />
             <WebProjects />
+            <SectionDivider variant="glow" />
             <Footer />
           </div>
         </main>

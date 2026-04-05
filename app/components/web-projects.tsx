@@ -47,34 +47,68 @@ function WebProjectCard({ project, index }: { project: WebProject; index: number
     }
   }
 
-  // Scroll-triggered animation
+  // Scroll-triggered animation — staggered grid entrance
   useLayoutEffect(() => {
-    const ctx = gsap.context(() => {
-      // Initial state
-      gsap.set(cardRef.current, {
+    const card = cardRef.current
+    if (!card) return
+
+    const mm = gsap.matchMedia()
+
+    mm.add("(min-width: 768px)", () => {
+      // Varied entrance: odd cards from right, even from left
+      const fromX = index % 2 === 0 ? -40 : 40
+
+      gsap.set(card, {
         opacity: 0,
         y: 60,
-        rotateX: -10
+        x: fromX,
+        rotateX: -8,
+        scale: 0.95,
       })
 
-      // Scroll trigger animation
-      gsap.to(cardRef.current, {
+      gsap.to(card, {
         opacity: 1,
         y: 0,
+        x: 0,
         rotateX: 0,
-        duration: 0.8,
-        delay: index * 0.15,
+        scale: 1,
+        duration: 0.9,
+        delay: index * 0.12,
         ease: "power3.out",
         scrollTrigger: {
-          trigger: cardRef.current,
+          trigger: card,
           start: "top 85%",
           end: "top 50%",
           toggleActions: "play none none reverse",
         },
       })
-    }, cardRef)
 
-    return () => ctx.revert()
+      // Shimmer on enter
+      ScrollTrigger.create({
+        trigger: card,
+        start: "top 80%",
+        onEnter: () => card.classList.add("shimmer-active"),
+        onLeaveBack: () => card.classList.remove("shimmer-active"),
+      })
+    })
+
+    mm.add("(max-width: 767px)", () => {
+      gsap.set(card, { opacity: 0, y: 40 })
+      gsap.to(card, {
+        opacity: 1,
+        y: 0,
+        duration: 0.6,
+        delay: index * 0.1,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: card,
+          start: "top 92%",
+          toggleActions: "play none none none",
+        },
+      })
+    })
+
+    return () => mm.revert()
   }, [index])
 
   // Magnetic hover effect
@@ -152,7 +186,7 @@ function WebProjectCard({ project, index }: { project: WebProject; index: number
       onMouseEnter={handleMouseEnter}
       className={`
         group relative glass-panel rounded-2xl p-6 sm:p-8
-        transition-colors duration-500 ease-out cursor-pointer
+        transition-colors duration-500 ease-out cursor-pointer shimmer-on-enter
         ${borderHover[accentColor]}
         hover:bg-white/[0.04]
         col-span-1
@@ -178,7 +212,8 @@ function WebProjectCard({ project, index }: { project: WebProject; index: number
             className={`
               w-12 h-12 rounded-xl flex items-center justify-center
               bg-gradient-to-br ${iconBg[accentColor]}
-              border border-white/10
+              border border-white/10 group-hover:shadow-[0_0_12px_rgba(6,182,212,0.1)]
+              transition-shadow duration-300
             `}
           >
             <span className="text-white/80">{getIcon()}</span>
@@ -186,44 +221,42 @@ function WebProjectCard({ project, index }: { project: WebProject; index: number
 
           {/* Link Icons */}
           <div className="flex gap-2">
-            {(project.link || project.github) ? (
-              <>
-                {project.github && (
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="w-10 h-10 rounded-full glass-panel flex items-center justify-center
-                             text-white/40 group-hover:text-white
-                             transition-all duration-300
-                             group-hover:bg-white/10"
-                  >
-                    <Code className="w-4 h-4 transition-transform duration-300 group-hover:scale-110" />
-                  </a>
-                )}
-                {project.link && (
-                  <a
-                    href={project.link}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="w-10 h-10 rounded-full glass-panel flex items-center justify-center
-                             text-white/40 group-hover:text-white
-                             transition-all duration-300
-                             group-hover:bg-white/10"
-                  >
-                    <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:rotate-45" />
-                  </a>
-                )}
-              </>
+            {project.github && (
+              <a
+                href={project.github}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`View ${project.title} source code`}
+                className="w-10 h-10 rounded-full glass-panel flex items-center justify-center
+                         text-white/40 hover:text-white
+                         transition-all duration-300
+                         hover:bg-white/10"
+              >
+                <Code className="w-4 h-4 transition-transform duration-300 hover:scale-110" />
+              </a>
+            )}
+            {project.link ? (
+              <a
+                href={project.link}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Visit ${project.title} live site`}
+                className="w-10 h-10 rounded-full glass-panel flex items-center justify-center
+                         text-white/40 hover:text-white
+                         transition-all duration-300
+                         hover:bg-white/10"
+              >
+                <ArrowUpRight className="w-4 h-4 transition-transform duration-300 hover:rotate-45" />
+              </a>
             ) : (
-                <div
-                    className="w-10 h-10 rounded-full glass-panel flex items-center justify-center
-                            text-white/40 group-hover:text-white
-                            transition-all duration-300
-                            group-hover:bg-white/10"
-                >
-                    <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:rotate-45" />
-                </div>
+              <div
+                className="w-10 h-10 rounded-full glass-panel flex items-center justify-center
+                        text-white/40 group-hover:text-white
+                        transition-all duration-300
+                        group-hover:bg-white/10"
+              >
+                <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:rotate-45" />
+              </div>
             )}
           </div>
         </div>
@@ -273,26 +306,51 @@ function WebProjectCard({ project, index }: { project: WebProject; index: number
 export function WebProjects() {
   const sectionRef = useRef<HTMLElement>(null)
   const headerRef = useRef<HTMLDivElement>(null)
+  const headerWordsRef = useRef<HTMLHeadingElement>(null)
   const { t } = useLanguage()
 
-  // Header scroll animation
+  // Header scroll animation — word by word
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from(headerRef.current, {
-        opacity: 0,
-        y: 40,
-        duration: 0.8,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: headerRef.current,
-          start: "top 85%",
-          toggleActions: "play none none reverse",
-        },
+      const mm = gsap.matchMedia()
+
+      mm.add("(min-width: 768px)", () => {
+        // Label
+        const label = headerRef.current?.querySelector("span")
+        if (label) {
+          gsap.set(label, { opacity: 0, x: -30 })
+          gsap.to(label, {
+            opacity: 1, x: 0, duration: 0.6, ease: "power3.out",
+            scrollTrigger: { trigger: headerRef.current, start: "top 85%", toggleActions: "play none none reverse" },
+          })
+        }
+
+        // Title words
+        if (headerWordsRef.current) {
+          const words = headerWordsRef.current.querySelectorAll(".word-reveal")
+          if (words.length > 0) {
+            gsap.set(words, { opacity: 0, y: 40, rotateX: -30 })
+            gsap.to(words, {
+              opacity: 1, y: 0, rotateX: 0, stagger: 0.08, duration: 0.7, ease: "back.out(1.4)",
+              scrollTrigger: { trigger: headerRef.current, start: "top 85%", toggleActions: "play none none reverse" },
+            })
+          }
+        }
+      })
+
+      mm.add("(max-width: 767px)", () => {
+        gsap.set(headerRef.current, { opacity: 0, y: 20 })
+        gsap.to(headerRef.current, {
+          opacity: 1, y: 0, duration: 0.5, ease: "power2.out",
+          scrollTrigger: { trigger: headerRef.current, start: "top 92%", toggleActions: "play none none none" },
+        })
       })
     }, sectionRef)
 
     return () => ctx.revert()
   }, [])
+
+  const titleWords = t.projects.title.split(" ").filter(Boolean)
 
   return (
     <section ref={sectionRef} id="web-projects" className="relative py-24 sm:py-32 px-6">
@@ -303,8 +361,18 @@ export function WebProjects() {
           <span className="text-sm font-mono text-cyan-400 tracking-widest uppercase">
             {t.projects.subTitle}
           </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mt-4 tracking-tight">
-            <span className="text-balance">{t.projects.title}</span>
+          <h2
+            ref={headerWordsRef}
+            className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mt-4 tracking-tight"
+            style={{ perspective: "600px" }}
+          >
+            <span className="text-balance">
+              {titleWords.map((word, i) => (
+                <span key={i} className="word-reveal inline-block mr-[0.3em]">
+                  {word}
+                </span>
+              ))}
+            </span>
           </h2>
         </div>
 

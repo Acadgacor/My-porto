@@ -267,25 +267,29 @@ const webProjectsId: WebProject[] = [
         id: "beaulytics",
         title: "Platform Beaulytics",
         description: "Platform berbasis web e-commerce untuk edukasi dan analisis skincare. Terintegrasi dengan teknologi AI untuk membantu analisis produk dan kebutuhan pengguna.",
-        techStack: ["React.js", "AI Integration", "Tailwind CSS", "Backend API"],
+        techStack: ["Next.js", "AI Integration", "Tailwind CSS", "TypeScript", "Supabase", "Framer Motion"],
+        link: "https://beaulytics.com/",
     },
     {
         id: "acadlabs",
         title: "AcadLabs AI Chat",
         description: "Platform obrolan (chat) berbasis AI yang dirancang untuk berbagai kebutuhan, menyajikan respon cepat dan interaktif.",
-        techStack: ["Next.js", "Tailwind CSS", "AI Integration"],
+        techStack: ["Next.js", "Tailwind CSS", "AI Integration", "TypeScript", "Supabase", "Groq API", "OpenAI API", "Framer Motion"],
+        link: "https://www.acadlabs.fun/",
     },
     {
         id: "youtube-clone",
         title: "YouTube Clone",
         description: "Aplikasi web replika YouTube yang menampilkan daftar video, pemutar video, dan antarmuka yang responsif.",
-        techStack: ["React.js", "API Integration", "CSS"],
+        techStack: ["Next.js", "API Integration", "Tailwind CSS", "TypeScript", "Youtube API", "Supabase", "Framer Motion", "GSAP"],
+        link: "https://clone-yt-zeta.vercel.app/login",
     },
     {
         id: "portfolio",
         title: "Personal Portfolio",
         description: "Website portofolio interaktif yang menonjolkan animasi mulus dan desain modern untuk menampilkan pengalaman dan karya.",
-        techStack: ["Next.js", "Tailwind CSS", "GSAP", "TypeScript"],
+        techStack: ["Next.js", "Tailwind CSS", "GSAP", "TypeScript", "Framer Motion"],
+        link: "https://my-porto-alpha-beige.vercel.app/",
     }
 ];
 
@@ -294,25 +298,29 @@ const webProjectsEn: WebProject[] = [
         id: "beaulytics",
         title: "Beaulytics Platform",
         description: "An e-commerce web platform focused on skincare education and analysis. Embedded with AI technologies to assist users in evaluating products and identifying their specific needs.",
-        techStack: ["React.js", "AI Integration", "Tailwind CSS", "Backend API"],
+        techStack: ["Next.js", "AI Integration", "Tailwind CSS", "TypeScript", "Supabase", "Framer Motion"],
+        link: "https://beaulytics.com/",
     },
     {
         id: "acadlabs",
         title: "AcadLabs AI Chat",
         description: "An AI-powered chatting platform designed to cater to various use cases, delivering highly responsive and interactive conversational experiences.",
-        techStack: ["Next.js", "Tailwind CSS", "AI Integration"],
+        techStack: ["Next.js", "Tailwind CSS", "AI Integration", "TypeScript", "Supabase", "Groq API", "OpenAI API", "Framer Motion"],
+        link: "https://www.acadlabs.fun/",
     },
     {
         id: "youtube-clone",
         title: "YouTube Clone",
         description: "A replica YouTube web application featuring a robust video listing, an integrated video player, and a fully responsive user interface.",
-        techStack: ["React.js", "API Integration", "CSS"],
+        techStack: ["Next.js", "API Integration", "Tailwind CSS", "TypeScript", "Youtube API", "Supabase", "Framer Motion", "GSAP"],
+        link: "https://clone-yt-zeta.vercel.app/login",
     },
     {
         id: "portfolio",
         title: "Personal Portfolio",
         description: "An interactive portfolio website highlighting seamless animations and a modern aesthetic design to optimally showcase my professional experiences and projects.",
-        techStack: ["Next.js", "Tailwind CSS", "GSAP", "TypeScript"],
+        techStack: ["Next.js", "Tailwind CSS", "GSAP", "TypeScript", "Framer Motion"],
+        link: "https://my-porto-alpha-beige.vercel.app/",
     }
 ];
 

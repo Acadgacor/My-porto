@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useLayoutEffect, Suspense, lazy } from "react"
+import { useRef, useLayoutEffect, useEffect, useState, Suspense, lazy } from "react"
 import { motion, useScroll, useTransform } from "motion/react"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger"
@@ -13,7 +13,7 @@ const Lanyard = dynamic(() => import("./lanyard"), {
       <div className="w-32 h-44 border-2 border-white/10 rounded-xl bg-white/5 animate-pulse relative overflow-hidden shadow-[0_0_15px_rgba(255,255,255,0.05)]">
         <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-cyan-500 to-purple-500"></div>
       </div>
-      <div className="text-white/30 text-xs font-mono uppercase tracking-widest animate-pulse">Loading 3D...</div>
+      <div className="text-white/30 text-xs font-mono uppercase tracking-widest animate-pulse">Loading...</div>
     </div>
   )
 })
@@ -79,7 +79,7 @@ function MagneticButton({ href, children, variant = "default" }: MagneticButtonP
 
   const variantClasses = {
     default: "glass-panel text-white hover:bg-white/10 border border-white/10 hover:border-cyan-500/50 hover:shadow-[0_0_20px_rgba(6,182,212,0.3)]",
-    gradient: "bg-gradient-to-r from-cyan-500 to-purple-500 text-white hover:opacity-90 hover:shadow-[0_0_30px_rgba(168,85,247,0.4)]"
+    gradient: "bg-gradient-to-r from-cyan-500 to-purple-500 text-white hover:opacity-90 hover:shadow-[0_0_30px_rgba(168,85,247,0.4)] ripple-container"
   }
 
   return (
@@ -97,11 +97,74 @@ function MagneticButton({ href, children, variant = "default" }: MagneticButtonP
   )
 }
 
+/* ── Character-by-character reveal helper ── */
+function CharReveal({
+  text,
+  delay = 0,
+  className = "",
+  innerClassName = "",
+}: {
+  text: string
+  delay?: number
+  className?: string
+  innerClassName?: string
+}) {
+  const containerRef = useRef<HTMLSpanElement>(null)
+
+  useLayoutEffect(() => {
+    if (!containerRef.current) return
+    const chars = containerRef.current.querySelectorAll(".char")
+    if (chars.length === 0) return
+
+    const ctx = gsap.context(() => {
+      gsap.set(chars, { y: 60, opacity: 0 })
+      gsap.to(chars, {
+        y: 0,
+        opacity: 1,
+        stagger: 0.03,
+        duration: 0.6,
+        delay,
+        ease: "power3.out",
+      })
+    }, containerRef)
+
+    return () => ctx.revert()
+  }, [delay, text])
+
+  return (
+    <span ref={containerRef} className={`inline-block ${className}`}>
+      {text.split(" ").map((word, wordIndex, arr) => (
+        <span key={wordIndex} className="inline-block whitespace-nowrap">
+          {word.split("").map((char, i) => (
+            <span
+              key={i}
+              className="char inline-block"
+            >
+              <span className={`inline-block ${innerClassName}`}>
+                {char}
+              </span>
+            </span>
+          ))}
+          {wordIndex < arr.length - 1 && (
+            <span className="char inline-block">&nbsp;</span>
+          )}
+        </span>
+      ))}
+    </span>
+  )
+}
+
 export function Hero() {
   const heroRef = useRef<HTMLElement>(null)
   const photoRef = useRef<HTMLDivElement>(null)
   const lanyardWrapperRef = useRef<HTMLDivElement>(null)
+  const subtitleRef = useRef<HTMLDivElement>(null)
+  const [mounted, setMounted] = useState(false)
   const { t } = useLanguage()
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   // Motion scroll transforms
   const { scrollYProgress } = useScroll({
@@ -157,6 +220,17 @@ export function Hero() {
     return () => mm.revert()
   }, [])
 
+  // Glowing underline animation on subtitle
+  useLayoutEffect(() => {
+    if (!mounted || !subtitleRef.current) return
+    const el = subtitleRef.current.querySelector(".glow-underline")
+    if (el) {
+      // Small delay, then add the animate class
+      const timer = setTimeout(() => el.classList.add("animate"), 1200)
+      return () => clearTimeout(timer)
+    }
+  }, [mounted])
+
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -176,6 +250,10 @@ export function Hero() {
     }
   }
 
+  const nameParts = t.cvData.name.split(' ')
+  const firstLine = nameParts.slice(0, -1).join(' ')
+  const lastWord = nameParts.slice(-1)[0]
+
   return (
     <motion.section
       ref={heroRef}
@@ -190,40 +268,60 @@ export function Hero() {
           {/* Left Column - Text Content */}
           <motion.div className="order-1 lg:order-1" style={{ y: textY }}>
             <motion.h1
-              className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold tracking-tight leading-[1.1]"
+              className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold tracking-tight leading-tight"
             >
-              <span className="block overflow-hidden">
+              <span className="block">
                 <motion.span
                   variants={itemVariants}
-                  className="inline-block bg-gradient-to-r from-cyan-400 via-cyan-300 to-purple-500 bg-clip-text text-transparent animate-gradient"
+                  className="inline-block"
                 >
-                  {t.cvData.name.split(' ').slice(0, -1).join(' ')}
+                  {mounted ? (
+                    <CharReveal
+                      text={firstLine}
+                      className="text-glow-cyan"
+                      innerClassName="bg-gradient-to-r from-cyan-400 via-cyan-300 to-purple-500 bg-clip-text text-transparent animate-gradient"
+                      delay={0.3}
+                    />
+                  ) : (
+                    <span className="bg-gradient-to-r from-cyan-400 via-cyan-300 to-purple-500 bg-clip-text text-transparent animate-gradient text-glow-cyan">
+                      {firstLine}
+                    </span>
+                  )}
                 </motion.span>
               </span>
-              <span className="block mt-2 overflow-hidden">
-                <motion.span
-                  className="inline-block bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent animate-gradient"
-                  initial={{ y: 100, rotateX: -80 }}
-                  animate={{ y: 0, rotateX: 0 }}
-                  transition={{ duration: 1, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {t.cvData.name.split(' ').slice(-1)}.
-                </motion.span>
+              <span className="block mt-2">
+                {mounted ? (
+                  <CharReveal
+                    text={`${lastWord}.`}
+                    className="text-glow-purple"
+                    innerClassName="bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent animate-gradient"
+                    delay={0.6}
+                  />
+                ) : (
+                  <motion.span
+                    className="inline-block bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent animate-gradient text-glow-purple"
+                    initial={{ y: 100, rotateX: -80 }}
+                    animate={{ y: 0, rotateX: 0 }}
+                    transition={{ duration: 1, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    {lastWord}.
+                  </motion.span>
+                )}
               </span>
             </motion.h1>
 
-            {/* Subtitle */}
-            <motion.div variants={itemVariants} className="mt-8">
+            {/* Subtitle with glowing underline */}
+            <motion.div ref={subtitleRef} variants={itemVariants} className="mt-8">
               <p className="text-lg sm:text-xl text-white/60 font-medium tracking-wide">
-                Software Engineer &amp;{" "}
-                <span className="text-cyan-400">UI/UX Enthusiast</span>
+                Software Engineer &{" "}
+                <span className="text-cyan-400 glow-underline">Tech Enthusiast</span>
               </p>
             </motion.div>
 
             {/* Monospace bio */}
             <motion.div variants={itemVariants} className="mt-10 font-mono text-sm text-white/50 leading-relaxed max-w-lg space-y-4">
               {t.cvData.about.map((paragraph, idx) => (
-                <p key={idx} className="border-l-2 border-white/10 pl-4">
+                <p key={idx} className="border-l-2 border-white/10 pl-4 hover:border-cyan-500/40 transition-colors duration-500">
                   {paragraph}
                 </p>
               ))}
@@ -240,7 +338,7 @@ export function Hero() {
             </motion.div>
           </motion.div>
 
-          {/* Right Column - Interactive Lanyard */}
+          {/* Right Column - Interactive Lanyard with float */}
           <div
             ref={lanyardWrapperRef}
             className="order-2 lg:order-2 flex justify-center lg:justify-end h-[400px] sm:h-[500px] lg:h-[600px]"
@@ -248,7 +346,7 @@ export function Hero() {
           >
             <motion.div
               ref={photoRef}
-              className="w-full h-full"
+              className="w-full h-full animate-float"
               style={{ y: photoY, scale: photoScale, opacity: photoOpacity }}
             >
               <Lanyard
